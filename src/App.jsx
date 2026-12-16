@@ -335,7 +335,7 @@ function BackendStatus() {
   const [status, setStatus] = useState("CONNECTING");
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/status")
+    fetch("https://formula-x-ozz0.onrender.com/api/status")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Backend connection failed");

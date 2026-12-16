@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:5000/api/standings";
+const API_URL = "https://formula-x-ozz0.onrender.com/api/standings";
 
 function Standings() {
   const [activeTab, setActiveTab] = useState("drivers");

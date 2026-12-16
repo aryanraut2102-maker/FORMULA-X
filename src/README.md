@@ -91,7 +91,7 @@ node server.js
 
 Frontend: http://localhost:5173
 
-Backend: http://localhost:5000
+Backend: https://formula-x-ozz0.onrender.com
 
 ## 6. API Endpoints
 
@@ -119,4 +119,4 @@ The main objective of FORMULA X is to develop an interactive platform that organ
 
 ## 9. Conclusion
 
-FORMULA X demonstrates the integration of frontend development, backend services and external data APIs to build an interactive Formula 1 analytics platform.
+FORMULA X demonstrates the integration of frontend development, backend services and external data APIs to build an interactive Formula 1 analytics platform.   

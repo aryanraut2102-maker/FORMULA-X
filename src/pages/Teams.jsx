@@ -26,7 +26,7 @@ function Teams() {
   useEffect(() => {
     const fetchTeams = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/teams");
+        const response = await fetch("https://formula-x-ozz0.onrender.com/api/teams");
 
         if (!response.ok) {
           throw new Error("Teams API connection failed");

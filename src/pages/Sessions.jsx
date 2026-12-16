@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:5000/api/f1";
+const API_URL = "https://formula-x-ozz0.onrender.com/api/f1";
 
 function Sessions() {
   const [sessions, setSessions] = useState([]);

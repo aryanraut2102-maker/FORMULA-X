@@ -36,7 +36,7 @@ function DriverProfile() {
   useEffect(() => {
     const fetchDrivers = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/drivers");
+        const response = await fetch("https://formula-x-ozz0.onrender.com/api/drivers");
 
         if (!response.ok) {
           throw new Error("Drivers API connection failed");

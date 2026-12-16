@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:5000/api/results";
+const API_URL = "https://formula-x-ozz0.onrender.com/api/results";
 
 function Results() {
   const [year, setYear] = useState(2025);
