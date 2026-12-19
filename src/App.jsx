@@ -4,6 +4,8 @@ import Drivers from "./pages/Drivers";
 import Teams from "./pages/Teams";
 import Analytics from "./pages/Analytics";
 import Predictions from "./pages/Predictions";
+import ModelPerformance from "./pages/ModelPerformance";
+import FeatureImportance from "./pages/FeatureImportance";
 import DriverProfile from "./pages/DriverProfile";
 import TeamProfile from "./pages/TeamProfile";
 import RaceCalendar from "./pages/RaceCalendar";
@@ -83,7 +85,9 @@ function Navbar() {
     { name: "RACE RESULTS", path: "/results" },
     { name: "LIVE DATA", path: "/live-dashboard" },
     { name: "ANALYTICS", path: "/analytics" },
-    { name: "PREDICTIONS", path: "/predictions" }
+    { name: "PREDICTIONS", path: "/predictions" },
+    { name: "MODEL PERFORMANCE", path: "/model-performance" },
+    { name: "FEATURE IMPORTANCE", path: "/feature-importance" }
   ];
 
   const isActive = (path) => {
@@ -137,8 +141,6 @@ function Navbar() {
         </button>
 
       </nav>
-
-      {/* MOBILE MENU */}
 
       <div
         className={`fx-mobile-menu ${
@@ -335,7 +337,7 @@ function BackendStatus() {
   const [status, setStatus] = useState("CONNECTING");
 
   useEffect(() => {
-    fetch("https://formula-x-ozz0.onrender.com/api/status")
+    fetch(`${import.meta.env.VITE_API_URL}/status`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Backend connection failed");
@@ -343,12 +345,10 @@ function BackendStatus() {
 
         return response.json();
       })
-      .then((data) => {
-        console.log("FORMULA X Backend:", data);
+      .then(() => {
         setStatus("ONLINE");
       })
-      .catch((error) => {
-        console.error("Backend Error:", error);
+      .catch(() => {
         setStatus("OFFLINE");
       });
   }, []);
@@ -397,87 +397,39 @@ function AppLayout() {
 
         <Routes>
 
-          {/* HOME */}
+          <Route path="/" element={<Home />} />
+
+          <Route path="/drivers" element={<Drivers />} />
+
+          <Route path="/driver/:id" element={<DriverProfile />} />
+
+          <Route path="/teams" element={<Teams />} />
+
+          <Route path="/team/:id" element={<TeamProfile />} />
+
+          <Route path="/race-calendar" element={<RaceCalendar />} />
+
+          <Route path="/sessions" element={<Sessions />} />
+
+          <Route path="/standings" element={<Standings />} />
+
+          <Route path="/results" element={<Results />} />
+
+          <Route path="/live-dashboard" element={<LiveDashboard />} />
+
+          <Route path="/analytics" element={<Analytics />} />
+
+          <Route path="/predictions" element={<Predictions />} />
 
           <Route
-            path="/"
-            element={<Home />}
-          />
-
-          {/* DRIVERS */}
-
-          <Route
-            path="/drivers"
-            element={<Drivers />}
+            path="/model-performance"
+            element={<ModelPerformance />}
           />
 
           <Route
-            path="/driver/:id"
-            element={<DriverProfile />}
+            path="/feature-importance"
+            element={<FeatureImportance />}
           />
-
-          {/* TEAMS */}
-
-          <Route
-            path="/teams"
-            element={<Teams />}
-          />
-
-          <Route
-            path="/team/:id"
-            element={<TeamProfile />}
-          />
-
-          {/* RACE CALENDAR */}
-
-          <Route
-            path="/race-calendar"
-            element={<RaceCalendar />}
-          />
-
-          {/* SESSIONS */}
-
-          <Route
-            path="/sessions"
-            element={<Sessions />}
-          />
-
-          {/* STANDINGS */}
-
-          <Route
-            path="/standings"
-            element={<Standings />}
-          />
-
-          {/* RACE RESULTS */}
-
-          <Route
-            path="/results"
-            element={<Results />}
-          />
-
-          {/* LIVE DASHBOARD */}
-
-          <Route
-            path="/live-dashboard"
-            element={<LiveDashboard />}
-          />
-
-          {/* ANALYTICS */}
-
-          <Route
-            path="/analytics"
-            element={<Analytics />}
-          />
-
-          {/* PREDICTIONS */}
-
-          <Route
-            path="/predictions"
-            element={<Predictions />}
-          />
-
-          {/* 404 PAGE */}
 
           <Route
             path="*"

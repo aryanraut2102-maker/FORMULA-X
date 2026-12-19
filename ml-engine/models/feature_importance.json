@@ -1,0 +1,30 @@
+[
+    {
+        "feature":"grid_position",
+        "importance":0.506531
+    },
+    {
+        "feature":"constructor",
+        "importance":0.116251
+    },
+    {
+        "feature":"round",
+        "importance":0.099385
+    },
+    {
+        "feature":"driver_id",
+        "importance":0.095921
+    },
+    {
+        "feature":"season",
+        "importance":0.063976
+    },
+    {
+        "feature":"circuit",
+        "importance":0.060954
+    },
+    {
+        "feature":"country",
+        "importance":0.056982
+    }
+]

@@ -1,0 +1,29 @@
+{
+    "model_name": "Random Forest Regressor",
+    "project": "FORMULA X",
+    "total_records": 3414,
+    "training_records": 2935,
+    "testing_records": 479,
+    "training_seasons": "2018-2024",
+    "testing_season": 2025,
+    "mean_absolute_error": 3.362,
+    "root_mean_squared_error": 4.432,
+    "r2_score": 0.407,
+    "cross_validation": {
+        "method": "GroupKFold",
+        "group": "season",
+        "folds": 5,
+        "fold_mae_scores": [
+            3.365,
+            3.358,
+            3.495,
+            3.494,
+            3.526
+        ],
+        "mean_mae": 3.447,
+        "std_mae": 0.071
+    },
+    "n_estimators": 300,
+    "status": "Trained Successfully",
+    "last_trained": "2026-12-20T00:29:31"
+}
