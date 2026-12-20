@@ -7,12 +7,35 @@ const router = express.Router();
 
 const projectRoot = path.resolve(__dirname, "../..");
 
-const pythonPath = path.join(
+// ========================================
+// CROSS-PLATFORM PYTHON CONFIGURATION
+// ========================================
+
+const windowsPython = path.join(
     projectRoot,
     ".venv-ml",
     "Scripts",
     "python.exe"
 );
+
+const linuxPython = path.join(
+    projectRoot,
+    ".venv-ml",
+    "bin",
+    "python"
+);
+
+let pythonCommand;
+
+if (process.env.PYTHON_PATH) {
+    pythonCommand = process.env.PYTHON_PATH;
+} else if (process.platform === "win32" && fs.existsSync(windowsPython)) {
+    pythonCommand = windowsPython;
+} else if (fs.existsSync(linuxPython)) {
+    pythonCommand = linuxPython;
+} else {
+    pythonCommand = process.platform === "win32" ? "python" : "python3";
+}
 
 const predictionScript = path.join(
     projectRoot,
@@ -54,7 +77,6 @@ function readHistory() {
         const history = JSON.parse(data);
 
         return Array.isArray(history) ? history : [];
-
     } catch (error) {
         console.error("History read error:", error);
         return [];
@@ -82,7 +104,6 @@ router.get("/history", (req, res) => {
             total: history.length,
             data: history
         });
-
     } catch (error) {
         return res.status(500).json({
             success: false,
@@ -103,7 +124,6 @@ router.delete("/history", (req, res) => {
             success: true,
             message: "Prediction history cleared successfully."
         });
-
     } catch (error) {
         return res.status(500).json({
             success: false,
@@ -118,9 +138,7 @@ router.delete("/history", (req, res) => {
 
 router.post("/:id/evaluate", (req, res) => {
     try {
-
         const { actual_position } = req.body;
-
         const actualPosition = Number(actual_position);
 
         if (
@@ -146,10 +164,8 @@ router.post("/:id/evaluate", (req, res) => {
             });
         }
 
-        const record = history[index];
-
         const predictedPosition = Number(
-            record.prediction.predicted_position
+            history[index].prediction.predicted_position
         );
 
         if (!Number.isFinite(predictedPosition)) {
@@ -165,13 +181,9 @@ router.post("/:id/evaluate", (req, res) => {
 
         const evaluation = {
             actual_position: actualPosition,
-
             predicted_position: predictedPosition,
-
             absolute_error: Number(error.toFixed(2)),
-
-            exact_prediction: error === 0,
-
+            exact_prediction: Math.round(predictedPosition) === actualPosition,
             evaluated_at: new Date().toISOString()
         };
 
@@ -186,14 +198,12 @@ router.post("/:id/evaluate", (req, res) => {
         });
 
     } catch (error) {
-
         console.error("Evaluation error:", error);
 
         return res.status(500).json({
             success: false,
             message: "Unable to evaluate prediction."
         });
-
     }
 });
 
@@ -203,7 +213,6 @@ router.post("/:id/evaluate", (req, res) => {
 
 router.get("/evaluations", (req, res) => {
     try {
-
         const history = readHistory();
 
         const evaluated = history.filter(
@@ -228,34 +237,26 @@ router.get("/evaluations", (req, res) => {
 
         return res.json({
             success: true,
-
             summary: {
                 total_evaluated: total,
-
                 exact_predictions: exactPredictions,
-
-                average_error: Number(
-                    averageError.toFixed(2)
-                ),
-
+                average_error: Number(averageError.toFixed(2)),
                 exact_prediction_rate: total > 0
                     ? Number(
                         ((exactPredictions / total) * 100).toFixed(2)
                     )
                     : 0
             },
-
             data: evaluated
-
         });
 
     } catch (error) {
+        console.error("Evaluation summary error:", error);
 
         return res.status(500).json({
             success: false,
             message: "Unable to load evaluation results."
         });
-
     }
 });
 
@@ -290,6 +291,13 @@ router.post("/", (req, res) => {
         });
     }
 
+    if (!fs.existsSync(predictionScript)) {
+        return res.status(500).json({
+            success: false,
+            message: "ML prediction script not found on server."
+        });
+    }
+
     const input = {
         season,
         round,
@@ -301,14 +309,29 @@ router.post("/", (req, res) => {
     };
 
     const python = spawn(
-        pythonPath,
+        pythonCommand,
         [predictionScript],
-        { cwd: projectRoot }
+        {
+            cwd: projectRoot,
+            env: process.env
+        }
     );
 
     let output = "";
     let errorOutput = "";
     let responded = false;
+
+    const timeout = setTimeout(() => {
+        if (!responded) {
+            responded = true;
+            python.kill();
+
+            return res.status(504).json({
+                success: false,
+                message: "ML prediction timed out."
+            });
+        }
+    }, 30000);
 
     python.stdout.on("data", (data) => {
         output += data.toString();
@@ -320,45 +343,37 @@ router.post("/", (req, res) => {
 
     python.on("close", (code) => {
 
+        clearTimeout(timeout);
+
         if (responded) return;
 
         if (code !== 0) {
-
-            console.error("Python error:", errorOutput);
+            console.error("Python prediction failed:", errorOutput);
 
             responded = true;
 
             return res.status(500).json({
                 success: false,
-                message: "Prediction failed."
+                message: "Prediction failed. Check server logs."
             });
         }
 
         try {
-
             const result = JSON.parse(output);
 
             if (!result.success) {
-
                 responded = true;
-
                 return res.status(500).json(result);
             }
 
             const history = readHistory();
 
             const historyRecord = {
-
                 id: Date.now().toString(),
-
                 created_at: new Date().toISOString(),
-
-                input: input,
-
+                input,
                 prediction: result,
-
                 evaluation: null
-
             };
 
             history.unshift(historyRecord);
@@ -374,11 +389,7 @@ router.post("/", (req, res) => {
             });
 
         } catch (error) {
-
-            console.error(
-                "Prediction processing error:",
-                error
-            );
+            console.error("Prediction processing error:", error);
 
             responded = true;
 
@@ -391,17 +402,22 @@ router.post("/", (req, res) => {
 
     python.on("error", (error) => {
 
+        clearTimeout(timeout);
+
         console.error("Python execution error:", error);
 
         if (!responded && !res.headersSent) {
-
             responded = true;
 
-            res.status(500).json({
+            return res.status(500).json({
                 success: false,
                 message: "Unable to start Python ML engine."
             });
         }
+    });
+
+    python.stdin.on("error", (error) => {
+        console.error("Python stdin error:", error);
     });
 
     python.stdin.write(JSON.stringify(input));
